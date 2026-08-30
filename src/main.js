@@ -122,6 +122,46 @@ window.addEventListener(
     { passive: true }
 );
 
+const mobileMenuBtn = document.getElementById("mobile-menu-btn");
+const mobileMenuClose = document.getElementById("mobile-menu-close");
+const mobileMenu = document.getElementById("mobile-menu");
+const mobileMenuOverlay = document.getElementById("mobile-menu-overlay");
+const mobileMenuLinks = document.querySelectorAll(".mobile-menu-link");
+
+function openMobileMenu() {
+    mobileMenu.classList.add("open");
+    mobileMenuOverlay.classList.remove("hidden");
+    requestAnimationFrame(() => {
+        mobileMenuOverlay.classList.add("visible");
+    });
+    document.body.style.overflow = "hidden";
+}
+
+function closeMobileMenu() {
+    mobileMenu.classList.remove("open");
+    mobileMenuOverlay.classList.remove("visible");
+    setTimeout(() => {
+        mobileMenuOverlay.classList.add("hidden");
+    }, 300);
+    document.body.style.overflow = "";
+}
+
+if (mobileMenuBtn) {
+    mobileMenuBtn.addEventListener("click", openMobileMenu);
+}
+
+if (mobileMenuClose) {
+    mobileMenuClose.addEventListener("click", closeMobileMenu);
+}
+
+if (mobileMenuOverlay) {
+    mobileMenuOverlay.addEventListener("click", closeMobileMenu);
+}
+
+mobileMenuLinks.forEach((link) => {
+    link.addEventListener("click", closeMobileMenu);
+});
+
 gsap.to(".hero-content-wrapper .reveal-item", {
     opacity: 1,
     y: 0,
