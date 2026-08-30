@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>AETHER SHARD — Robotics Hackathon</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+        rel="stylesheet"
+    />
+
+    <!-- Material Symbols -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+        rel="stylesheet"
+    />
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+
+            theme: {
+                extend: {
+                    colors: {
+                        graphite: "#5f5f5f",
+                        graphiteDark: "#4a4a4a",
+                        graphiteDeep: "#353535",
+                        metal: "#8a8a8a",
+                        primary: "#d9ffff",
+                        cyan: "#9ce8ed",
+                        cyanDark: "#63cdd3",
+                        background: "#4f4f4f",
+                        surface: "#565656",
+                        surfaceDark: "#414141",
+                        muted: "#b7b7b7",
+                        border: "#8b8b8b"
+                    },
+
+                    fontFamily: {
+                        display: ["Space Grotesk", "sans-serif"],
+                        body: ["Inter", "sans-serif"],
+                        mono: ["JetBrains Mono", "monospace"]
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+
+        /* =========================================================
+           BASE
+        ========================================================= */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: #4f4f4f;
+            color: #eeeeee;
+            font-family: "Inter", sans-serif;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        ::selection {
+            background: rgba(156, 232, 237, 0.3);
+            color: white;
+        }
+
+
+        /* =========================================================
+           SPLINE BACKGROUND
+        ========================================================= */
+
+        #spline-background {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -20;
+            overflow: hidden;
+            pointer-events: none;
+
+            background:
+                radial-gradient(
+                    circle at center,
+                    rgba(255,255,255,0.08),
+                    rgba(0,0,0,0.08) 55%,
+                    rgba(0,0,0,0.2)
+                ),
+                #4f4f4f;
+        }
+
+        #canvas3d {
+            position: fixed;
+            inset: 0;
+
+            width: 100vw;
+            height: 100vh;
+
+            display: block;
+
+            z-index: -20;
+
+            /*
+                IMPORTANT:
+                Spline interaction ke liye TRUE rakha gaya hai.
+            */
+            pointer-events: auto;
+        }
+
+
+        /* =========================================================
+           SPLINE LOGO / BOTTOM LINE OVERLAY
+        ========================================================= */
+
+        /*
+            Spline ke bottom area ko cover karne ke liye
+            full-width overlay.
+
+            Ye background ke same graphite tone ke saath
+            blend hota hai.
+        */
+
+        #spline-logo-overlay {
+            position: fixed;
+
+            left: 0;
+            bottom: 0;
+
+            width: 100vw;
+
+            /*
+                Height intentionally large rakhi hai
+                taaki Spline branding / logo completely cover ho.
+            */
+            height: 105px;
+
+            z-index: -5;
+
+            pointer-events: none;
+
+            background:
+                linear-gradient(
+                    to bottom,
+                    rgba(79,79,79,0.05) 0%,
+                    rgba(79,79,79,0.35) 18%,
+                    rgba(79,79,79,0.72) 42%,
+                    rgba(79,79,79,0.94) 68%,
+                    rgba(79,79,79,1) 100%
+                );
+
+            /*
+                Slight blur for seamless blending.
+            */
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+        }
+
+
+        /*
+            Extra solid lower strip.
+            Ye Spline ki bottom branding line ko
+            completely hide karne mein help karega.
+        */
+
+        #spline-logo-cover {
+            position: fixed;
+
+            left: 0;
+            bottom: 0;
+
+            width: 100vw;
+            height: 48px;
+
+            z-index: -4;
+
+            pointer-events: none;
+
+            background: #4f4f4f;
+        }
+
+
+        /* =========================================================
+           ENGINEERING GRID
+        ========================================================= */
+
+        .eng-grid {
+            position: fixed;
+            inset: 0;
+
+            z-index: -10;
+
+            pointer-events: none;
+
+            background-size: 32px 32px;
+
+            background-image:
+                linear-gradient(
+                    to right,
+                    rgba(255,255,255,0.035) 1px,
+                    transparent 1px
+                ),
+                linear-gradient(
+                    to bottom,
+                    rgba(255,255,255,0.035) 1px,
+                    transparent 1px
+                );
+
+            mask-image:
+                linear-gradient(
+                    to bottom,
+                    black 0%,
+                    rgba(0,0,0,0.7) 60%,
+                    transparent 100%
+                );
+        }
+
+
+        /* =========================================================
+           CUSTOM CURSOR
+        ========================================================= */
+
+        .cursor-dot,
+        .cursor-ring {
+            position: fixed;
+
+            top: 0;
+            left: 0;
+
+            transform: translate(-50%, -50%);
+
+            border-radius: 50%;
+
+            pointer-events: none;
+
+            z-index: 9999;
+        }
+
+        .cursor-dot {
+            width: 5px;
+            height: 5px;
+
+            background: #d9ffff;
+
+            box-shadow:
+                0 0 10px rgba(156,232,237,0.8);
+        }
+
+        .cursor-ring {
+            width: 28px;
+            height: 28px;
+
+            border: 1px solid rgba(220,255,255,0.55);
+
+            transition:
+                width 0.25s ease,
+                height 0.25s ease,
+                border-color 0.25s ease,
+                background 0.25s ease;
+        }
+
+        body:has(a:hover) .cursor-ring,
+        body:has(button:hover) .cursor-ring {
+            width: 46px;
+            height: 46px;
+
+            border-color: #c8f8fa;
+
+            background: rgba(156,232,237,0.08);
+        }
+
+
+        /* =========================================================
+           GLASS
+        ========================================================= */
+
+        .glass-panel {
+            position: relative;
+
+            background: rgba(55,55,55,0.48);
+
+            border: 1px solid rgba(255,255,255,0.15);
+
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,0.08),
+                0 20px 60px rgba(0,0,0,0.12);
+
+            transition:
+                transform 0.45s ease,
+                border-color 0.45s ease,
+                background 0.45s ease,
+                box-shadow 0.45s ease;
+        }
+
+        .glass-panel:hover {
+            transform: translateY(-8px);
+
+            background: rgba(70,70,70,0.62);
+
+            border-color: rgba(196,249,251,0.45);
+
+            box-shadow:
+                0 20px 60px rgba(0,0,0,0.22),
+                0 0 30px rgba(156,232,237,0.08);
+        }
+
+
+        /* =========================================================
+           READABILITY
+        ========================================================= */
+
+        .readability-gradient {
+            position: absolute;
+            inset: 0;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    rgba(45,45,45,0.78) 0%,
+                    rgba(55,55,55,0.42) 45%,
+                    rgba(55,55,55,0.08) 100%
+                );
+
+            pointer-events: none;
+        }
+
+        .section-gradient {
+            position: absolute;
+            inset: 0;
+
+            background:
+                linear-gradient(
+                    180deg,
+                    rgba(50,50,50,0.15),
+                    rgba(40,40,40,0.38)
+                );
+
+            pointer-events: none;
+        }
+
+
+        /* =========================================================
+           CORNER MARKERS
+        ========================================================= */
+
+        .corner-tl,
+        .corner-tr,
+        .corner-bl,
+        .corner-br {
+            position: absolute;
+
+            width: 10px;
+            height: 10px;
+
+            border-color: rgba(220,255,255,0.35);
+
+            border-style: solid;
+        }
+
+        .corner-tl {
+            top: -1px;
+            left: -1px;
+            border-width: 1px 0 0 1px;
+        }
+
+        .corner-tr {
+            top: -1px;
+            right: -1px;
+            border-width: 1px 1px 0 0;
+        }
+
+        .corner-bl {
+            bottom: -1px;
+            left: -1px;
+            border-width: 0 0 1px 1px;
+        }
+
+        .corner-br {
+            bottom: -1px;
+            right: -1px;
+            border-width: 0 1px 1px 0;
+        }
+
+
+        /* =========================================================
+           BUTTON
+        ========================================================= */
+
+        .btn-glow {
+            position: relative;
+
+            transition:
+                transform 0.3s ease,
+                box-shadow 0.3s ease;
+        }
+
+        .btn-glow:hover {
+            transform: translateY(-3px);
+
+            box-shadow:
+                0 10px 35px rgba(0,0,0,0.22),
+                0 0 25px rgba(156,232,237,0.15);
+        }
+
+
+        /* =========================================================
+           MARQUEE
+        ========================================================= */
+
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .marquee-track {
+            display: inline-flex;
+
+            min-width: max-content;
+
+            animation: marquee 24s linear infinite;
+        }
+
+        @keyframes marquee {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(-50%);
+            }
+        }
+
+
+        /* =========================================================
+           NAVIGATION
+        ========================================================= */
+
+        /*
+            IMPORTANT:
+
+            Navbar ab scroll par color change NAHI karega.
+
+            Pehle jo JS "nav-scrolled" class add karta tha
+            uska visual effect yaha completely neutralize
+            kar diya gaya hai.
+        */
+
+        #main-nav {
+            background: transparent !important;
+
+            border-bottom-color: transparent !important;
+
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+
+            transition: none !important;
+        }
+
+        #main-nav.nav-scrolled {
+            background: transparent !important;
+
+            border-bottom-color: transparent !important;
+
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+
+
+        /* =========================================================
+           REVEAL
+        ========================================================= */
+
+        .reveal-item {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+
+        /* =========================================================
+           TECH LINE
+        ========================================================= */
+
+        .tech-line {
+            height: 1px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    rgba(255,255,255,0.3),
+                    transparent
+                );
+        }
+
+
+        /* =========================================================
+           PROBLEM CARD NUMBER
+        ========================================================= */
+
+        .problem-number {
+            font-family: "JetBrains Mono", monospace;
+
+            font-size: 11px;
+
+            letter-spacing: 0.18em;
+
+            color: #c8f8fa;
+        }
+
+
+        /* =========================================================
+           MOBILE
+        ========================================================= */
+
+        @media (max-width: 768px) {
+
+            body {
+                cursor: auto;
+
+                background: #4f4f4f;
+
+                color: #dce4e4;
+
+                overflow-x: hidden;
+            }
+
+            .cursor-dot,
+            .cursor-ring {
+                display: none;
+            }
+
+            #canvas3d {
+                position: fixed;
+
+                inset: 0;
+
+                width: 100vw;
+                height: 100vh;
+
+                z-index: -20;
+
+                display: block;
+
+                pointer-events: auto;
+            }
+
+            #spline-logo-overlay {
+                height: 90px;
+
+                background:
+                    linear-gradient(
+                        to bottom,
+                        rgba(79,79,79,0.08),
+                        rgba(79,79,79,0.65) 45%,
+                        rgba(79,79,79,1)
+                    );
+            }
+
+            #spline-logo-cover {
+                height: 42px;
+
+                background: #4f4f4f;
+            }
+
+            .readability-gradient {
+                background:
+                    linear-gradient(
+                        180deg,
+                        rgba(45,45,45,0.7),
+                        rgba(55,55,55,0.35)
+                    );
+            }
+        }
+
+    </style>
+</head>
+
+
+<body class="antialiased min-h-screen">
+
+
+    <!-- =========================================================
+         SPLINE 3D BACKGROUND
+    ========================================================== -->
+
+    <canvas id="canvas3d"></canvas>
+
+
+    <!-- =========================================================
+         SPLINE LOGO COVER
+         Full bottom width
+    ========================================================== -->
+
+    <div id="spline-logo-overlay"></div>
+    <div id="spline-logo-cover"></div>
+
+
+    <!-- Engineering Grid -->
+    <div class="eng-grid"></div>
+
+
+    <!-- Custom Cursor -->
+
+    <div
+        class="cursor-dot"
+        id="cursor-dot"
+    ></div>
+
+    <div
+        class="cursor-ring"
+        id="cursor-ring"
+    ></div>
+
+
+    <!-- =========================================================
+         NAVIGATION
+    ========================================================== -->
+
+    <nav
+        id="main-nav"
+        class="fixed top-0 left-0 w-full z-50 border-b border-transparent bg-transparent"
+    >
+
+        <div
+            class="max-w-[1440px] mx-auto px-5 md:px-16 py-5 flex items-center justify-between"
+        >
+
+            <!-- Logo -->
+
+            <a
+                href="#home"
+                class="font-display font-bold tracking-[-0.05em] text-xl md:text-2xl text-white"
+            >
+                AETHER
+                <span class="text-cyan">SHARD</span>
+            </a>
+
+
+            <!-- Desktop Navigation -->
+
+            <div class="hidden md:flex items-center gap-8">
+
+                <a
+                    href="#home"
+                    class="font-mono text-[11px] tracking-[0.18em] text-white border-b border-cyan pb-1"
+                >
+                    HOME
+                </a>
+
+                <a
+                    href="#about"
+                    class="font-mono text-[11px] tracking-[0.18em] text-gray-300 hover:text-white transition-colors"
+                >
+                    ABOUT
+                </a>
+
+                <a
+                    href="#challenges"
+                    class="font-mono text-[11px] tracking-[0.18em] text-gray-300 hover:text-white transition-colors"
+                >
+                    CHALLENGES
+                </a>
+
+                <a
+                    href="#event"
+                    class="font-mono text-[11px] tracking-[0.18em] text-gray-300 hover:text-white transition-colors"
+                >
+                    EVENT
+                </a>
+
+            </div>
+
+
+            <!-- Register -->
+
+            <a
+                href="#event"
+                class="hidden md:flex btn-glow items-center gap-2 bg-cyan text-gray-900 font-mono font-bold text-[11px] tracking-[0.12em] px-6 py-3"
+            >
+                REGISTER
+
+                <span class="material-symbols-outlined text-sm">
+                    arrow_outward
+                </span>
+            </a>
+
+
+            <!-- Mobile Menu -->
+
+            <button
+                class="md:hidden text-white"
+                aria-label="Open menu"
+            >
+                <span class="material-symbols-outlined">
+                    menu
+                </span>
+            </button>
+
+        </div>
+
+    </nav>
+
+
+    <!-- =========================================================
+         MAIN
+    ========================================================== -->
+
+    <main>
+
+
+        <!-- =====================================================
+             HERO
+        ====================================================== -->
+
+        <section
+            id="home"
+            class="relative min-h-screen flex items-center px-5 md:px-16 pt-24 overflow-hidden"
+        >
+
+            <div class="readability-gradient z-[-1]"></div>
+
+
+            <!-- Top Left HUD -->
+
+            <div
+                class="hud-element absolute top-28 left-5 md:left-16 opacity-70"
+                data-speed="0.85"
+            >
+
+                <div class="flex items-center gap-2 mb-2">
+
+                    <span
+                        class="w-2 h-2 rounded-full bg-cyan animate-pulse"
+                    ></span>
+
+                    <span
+                        class="font-mono text-[11px] tracking-[0.16em] text-gray-200"
+                    >
+                        SYSTEM // ONLINE
+                    </span>
+
+                </div>
+
+                <div
+                    class="font-mono text-[10px] tracking-[0.12em] text-gray-300"
+                >
+                    INIT_SEQ: 0xAETHER
+                </div>
+
+            </div>
+
+
+            <!-- Top Right HUD -->
+
+            <div
+                class="hud-element hidden md:flex absolute top-28 right-16 flex-col items-end gap-2 opacity-60"
+                data-speed="1.15"
+            >
+
+                <span
+                    class="font-mono text-[11px] tracking-[0.12em] text-gray-200"
+                >
+                    ROBOTICS // INDIA
+                </span>
+
+                <span
+                    class="font-mono text-[10px] tracking-[0.12em] text-gray-300"
+                >
+                    SYNC RATE: 99.8%
+                </span>
+
+            </div>
+
+
+            <!-- Hero Content -->
+
+            <div
+                class="hero-content-wrapper relative z-10 max-w-[1440px] w-full mx-auto"
+            >
+
+                <div class="max-w-3xl">
+
+
+                    <!-- Status -->
+
+                    <div
+                        class="inline-flex items-center gap-2 px-3 py-2 mb-6 border border-cyan/30 bg-black/10 backdrop-blur-md reveal-item"
+                    >
+
+                        <span
+                            class="w-1.5 h-1.5 bg-cyan animate-pulse"
+                        ></span>
+
+                        <span
+                            class="font-mono text-[10px] tracking-[0.18em] text-cyan"
+                        >
+                            AETHER CORE // ACTIVE
+                        </span>
+
+                    </div>
+
+
+                    <!-- Heading -->
+
+                    <h1
+                        class="font-display font-bold text-[64px] sm:text-[82px] md:text-[112px] leading-[0.86] tracking-[-0.06em] text-white reveal-item"
+                    >
+
+                        AETHER
+
+                        <br />
+
+                        <span class="text-cyan">
+                            SHARD
+                        </span>
+
+                    </h1>
+
+
+                    <!-- Description -->
+
+                    <div
+                        class="mt-8 max-w-xl border-l-2 border-white/20 pl-5 reveal-item"
+                    >
+
+                        <p
+                            class="font-mono text-sm md:text-base leading-7 text-gray-200"
+                        >
+
+                            ENGINEER THE IMPOSSIBLE.
+
+                            <br />
+
+                            A robotics hackathon for builders,
+                            engineers and innovators creating the
+                            next generation of intelligent machines.
+
+                        </p>
+
+                    </div>
+
+
+                    <!-- CTA -->
+
+                    <div
+                        class="flex flex-col sm:flex-row gap-4 mt-9 reveal-item"
+                    >
+
+                        <a
+                            href="#challenges"
+                            class="btn-glow inline-flex items-center justify-center gap-2 bg-cyan text-gray-900 font-mono font-bold text-[11px] tracking-[0.14em] px-8 py-4"
+                        >
+
+                            ENTER THE ARENA
+
+                            <span class="material-symbols-outlined text-base">
+                                arrow_outward
+                            </span>
+
+                        </a>
+
+
+                        <a
+                            href="#about"
+                            class="inline-flex items-center justify-center border border-white/25 bg-black/10 backdrop-blur-md text-white font-mono text-[11px] font-bold tracking-[0.14em] px-8 py-4 hover:bg-white/10 transition-all"
+                        >
+                            EXPLORE EVENT
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Bottom Technical Data -->
+
+            <div
+                class="hidden md:flex absolute bottom-8 left-5 md:left-16 right-5 md:right-16 items-center justify-between border-t border-white/15 pt-4 opacity-70 hud-element"
+                data-speed="0.9"
+            >
+
+                <span
+                    class="font-mono text-[10px] tracking-[0.15em]"
+                >
+                    PWR: OPTIMAL
+                </span>
+
+                <span
+                    class="font-mono text-[10px] tracking-[0.15em]"
+                >
+                    MODE: AUTONOMOUS
+                </span>
+
+                <span
+                    class="font-mono text-[10px] tracking-[0.15em]"
+                >
+                    SEQ: 01.01
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             MARQUEE
+        ====================================================== -->
+
+        <div
+            class="relative z-20 border-y border-white/15 bg-black/20 backdrop-blur-xl py-4"
+        >
+
+            <div class="marquee-container">
+
+                <div
+                    class="marquee-track font-mono text-[10px] md:text-[11px] tracking-[0.25em] text-cyan uppercase"
+                >
+
+                    <span>
+
+                        ROBOTICS
+                        &nbsp;•&nbsp;
+
+                        AUTONOMY
+                        &nbsp;•&nbsp;
+
+                        ENGINEERING
+                        &nbsp;•&nbsp;
+
+                        ARTIFICIAL INTELLIGENCE
+                        &nbsp;•&nbsp;
+
+                        COMPUTER VISION
+                        &nbsp;•&nbsp;
+
+                        MECHATRONICS
+                        &nbsp;•&nbsp;
+
+                        ROBOTICS
+                        &nbsp;•&nbsp;
+
+                        AUTONOMY
+                        &nbsp;•&nbsp;
+
+                        ENGINEERING
+                        &nbsp;•&nbsp;
+
+                        ARTIFICIAL INTELLIGENCE
+                        &nbsp;•&nbsp;
+
+                        COMPUTER VISION
+                        &nbsp;•&nbsp;
+
+                        MECHATRONICS
+                        &nbsp;•&nbsp;
+
+                    </span>
+
+
+                    <span aria-hidden="true">
+
+                        ROBOTICS
+                        &nbsp;•&nbsp;
+
+                        AUTONOMY
+                        &nbsp;•&nbsp;
+
+                        ENGINEERING
+                        &nbsp;•&nbsp;
+
+                        ARTIFICIAL INTELLIGENCE
+                        &nbsp;•&nbsp;
+
+                        COMPUTER VISION
+                        &nbsp;•&nbsp;
+
+                        MECHATRONICS
+                        &nbsp;•&nbsp;
+
+                        ROBOTICS
+                        &nbsp;•&nbsp;
+
+                        AUTONOMY
+                        &nbsp;•&nbsp;
+
+                        ENGINEERING
+                        &nbsp;•&nbsp;
+
+                        ARTIFICIAL INTELLIGENCE
+                        &nbsp;•&nbsp;
+
+                        COMPUTER VISION
+                        &nbsp;•&nbsp;
+
+                        MECHATRONICS
+                        &nbsp;•&nbsp;
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             ABOUT EVENT
+        ====================================================== -->
+
+        <section
+            id="about"
+            class="relative min-h-screen py-28 md:py-36 px-5 md:px-16 border-b border-white/10"
+        >
+
+            <div class="section-gradient"></div>
+
+            <div
+                class="content-block relative z-10 max-w-[1440px] mx-auto"
+            >
+
+                <div class="flex items-center gap-3 mb-8">
+
+                    <span
+                        class="font-mono text-[10px] tracking-[0.2em] text-cyan"
+                    >
+                        01 // EVENT
+                    </span>
+
+                    <div class="tech-line flex-1 max-w-[120px]"></div>
+
+                </div>
+
+
+                <h2
+                    class="font-display font-bold text-5xl md:text-7xl lg:text-[88px] leading-none tracking-[-0.05em] text-white"
+                >
+
+                    BUILD
+
+                    <span class="text-cyan">
+                        THE FUTURE.
+                    </span>
+
+                </h2>
+
+
+                <div class="grid md:grid-cols-2 gap-12 md:gap-24 mt-14">
+
+
+                    <div>
+
+                        <p
+                            class="font-body text-lg md:text-xl leading-8 text-gray-200"
+                        >
+                            AETHER SHARD is a robotics-focused hackathon
+                            where technology meets imagination.
+                        </p>
+
+                        <p
+                            class="font-body text-base leading-7 text-gray-300 mt-6"
+                        >
+                            Teams will design, prototype and present
+                            innovative robotic systems capable of solving
+                            real-world challenges. From autonomous machines
+                            to intelligent perception systems, the arena is
+                            open to bold ideas.
+                        </p>
+
+                    </div>
+
+
+                    <div class="grid grid-cols-2 gap-4">
+
+
+                        <div class="glass-panel p-6">
+
+                            <div
+                                class="font-mono text-[10px] tracking-[0.18em] text-cyan mb-4"
+                            >
+                                FORMAT
+                            </div>
+
+                            <div
+                                class="font-display text-2xl font-semibold"
+                            >
+                                TEAM
+                            </div>
+
+                            <div
+                                class="font-mono text-xs text-gray-400 mt-2"
+                            >
+                                BUILD TOGETHER
+                            </div>
+
+                        </div>
+
+
+                        <div class="glass-panel p-6">
+
+                            <div
+                                class="font-mono text-[10px] tracking-[0.18em] text-cyan mb-4"
+                            >
+                                DOMAIN
+                            </div>
+
+                            <div
+                                class="font-display text-2xl font-semibold"
+                            >
+                                ROBOTICS
+                            </div>
+
+                            <div
+                                class="font-mono text-xs text-gray-400 mt-2"
+                            >
+                                HARDWARE + SOFTWARE
+                            </div>
+
+                        </div>
+
+
+                        <div class="glass-panel p-6">
+
+                            <div
+                                class="font-mono text-[10px] tracking-[0.18em] text-cyan mb-4"
+                            >
+                                MODE
+                            </div>
+
+                            <div
+                                class="font-display text-2xl font-semibold"
+                            >
+                                24H
+                            </div>
+
+                            <div
+                                class="font-mono text-xs text-gray-400 mt-2"
+                            >
+                                NON-STOP BUILD
+                            </div>
+
+                        </div>
+
+
+                        <div class="glass-panel p-6">
+
+                            <div
+                                class="font-mono text-[10px] tracking-[0.18em] text-cyan mb-4"
+                            >
+                                MISSION
+                            </div>
+
+                            <div
+                                class="font-display text-2xl font-semibold"
+                            >
+                                INNOVATE
+                            </div>
+
+                            <div
+                                class="font-mono text-xs text-gray-400 mt-2"
+                            >
+                                SOLVE. BUILD. DEPLOY.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             CHALLENGES
+        ====================================================== -->
+
+        <section
+            id="challenges"
+            class="relative py-28 md:py-36 px-5 md:px-16 border-b border-white/10"
+        >
+
+            <div class="section-gradient"></div>
+
+            <div
+                class="content-block relative z-10 max-w-[1440px] mx-auto"
+            >
+
+                <div class="flex items-center gap-3 mb-8">
+
+                    <span
+                        class="font-mono text-[10px] tracking-[0.2em] text-cyan"
+                    >
+                        02 // CHALLENGES
+                    </span>
+
+                    <div class="tech-line flex-1 max-w-[120px]"></div>
+
+                </div>
+
+
+                <div
+                    class="flex flex-col md:flex-row md:items-end md:justify-between gap-8"
+                >
+
+                    <h2
+                        class="font-display font-bold text-5xl md:text-7xl tracking-[-0.05em]"
+                    >
+
+                        PROBLEM
+
+                        <span class="text-cyan">
+                            STATEMENTS
+                        </span>
+
+                    </h2>
+
+                    <p
+                        class="font-mono text-xs text-gray-300 max-w-md leading-6"
+                    >
+                        SELECT A MISSION.
+                        <br />
+                        DESIGN A SYSTEM.
+                        <br />
+                        PROVE IT WORKS.
+                    </p>
+
+                </div>
+
+
+                <div
+                    class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-16"
+                >
+
+
+                    <!-- PS 01 -->
+
+                    <article
+                        class="glass-panel p-7 md:p-9 overflow-hidden"
+                    >
+
+                        <div class="corner-tl"></div>
+                        <div class="corner-tr"></div>
+                        <div class="corner-bl"></div>
+                        <div class="corner-br"></div>
+
+                        <div
+                            class="flex items-center justify-between mb-8"
+                        >
+
+                            <span class="problem-number">
+                                PS-01 // AUTONOMY
+                            </span>
+
+                            <span
+                                class="font-mono text-[10px] text-gray-400"
+                            >
+                                LEVEL 01
+                            </span>
+
+                        </div>
+
+
+                        <h3
+                            class="font-display text-3xl md:text-4xl font-semibold tracking-tight"
+                        >
+                            AUTONOMOUS
+                            <br />
+                            NAVIGATION
+                        </h3>
+
+
+                        <p
+                            class="text-gray-300 leading-7 mt-5"
+                        >
+                            Build a robotic system capable of navigating
+                            an unknown environment, avoiding obstacles and
+                            reaching a target without continuous human
+                            control.
+                        </p>
+
+
+                        <div
+                            class="flex flex-wrap gap-2 mt-7"
+                        >
+
+                            <span
+                                class="px-3 py-1 border border-white/15 font-mono text-[9px] text-gray-300"
+                            >
+                                SENSOR FUSION
+                            </span>
+
+                            <span
+                                class="px-3 py-1 border border-white/15 font-mono text-[9px] text-gray-300"
+                            >
+                                PATH PLANNING
+                            </span>
+
+                            <span
+                                class="px-3 py-1 border border-white/15 font-mono text-[9px] text-gray-300"
+                            >
+                                ROS
+                            </span>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- PS 02 -->
+
+                    <article
+                        class="glass-panel p-7 md:p-9 overflow-hidden"
+                    >
+
+                        <div class="corner-tl"></div>
+                        <div class="corner-tr"></div>
+                        <div class="corner-bl"></div>
+                        <div class="corner-br"></div>
+
+                        <div
+                            class="flex items-center justify-between mb-8"
+                        >
+
+                            <span class="problem-number">
+                                PS-02 // VISION
+                            </span>
+
+                            <span
+                                class="font-mono text-[10px] text-gray-400"
+                            >
+                                LEVEL 02
+                            </span>
+
+                        </div>
+
+
+                        <h3
+                            class="font-display text-3xl md:text-4xl font-semibold tracking-tight"
+                        >
+                            MACHINE
+                            <br />
+                            VISION
+                        </h3>
+
+
+                        <p
+                            class="text-gray-300 leading-7 mt-5"
+                        >
+                            Create a robotic vision system that can
+                            identify, classify and react to objects in
+                            dynamic environments using real-time camera
+                            input.
+                        </p>
+
+
+                        <div
+                            class="flex flex-wrap gap-2 mt-7"
+                        >
+
+                            <span
+                                class="px-3 py-1 border border-white/15 font-mono text-[9px] text-gray-300"
+                            >
+                                COMPUTER VISION
+                            </span>
+
+                            <span
+                                class="px-3 py-1 border border-white/15 font-mono text-[9px] text-gray-300"
+                            >
+                                OBJECT DETECTION
+                            </span>
+
+                            <span
+                                class="px-3 py-1 border border-white/15 font-mono text-[9px] text-gray-300"
+                            >
+                                EDGE AI
+                            </span>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- PS 03 -->
+
+                    <article
+                        class="glass-panel p-7 md:p-9 overflow-hidden"
+                    >
+
+                        <div class="corner-tl"></div>
+                        <div class="corner-tr"></div>
+                        <div class="corner-bl"></div>
+                        <div class="corner-br"></div>
+
+                        <div
+                            class="flex items-center justify-between mb-8"
+                        >
+
+                            <span class="problem-number">
+                                PS-03 // SWARM
+                            </span>
+
+                            <span
+                                class="font-mono text-[10px] text-gray-400"
+                            >
+                                LEVEL 03
+                            </span>
+
+                        </div>
+
+
+                        <h3
+                            class="font-display text-3xl md:text-4xl font-semibold tracking-tight"
+                        >
+                            SWARM
+                            <br />
+                            INTELLIGENCE
+                        </h3>
+
+
+                        <p
+                            class="text-gray-300 leading-7 mt-5"
+                        >
+                            Design multiple small robotic agents that
+                            coordinate with each other to complete a
+                            shared task without depending on a central
+                            controller.
+                        </p>
+
+
+                        <div
+                            class="flex flex-wrap gap-2 mt-7"
+                        >
+
+                            <span
+                                class="px-3 py-1 border border-white/15 font-mono text-[9px] text-gray-300"
+                            >
+                                DISTRIBUTED AI
+                            </span>
+
+                            <span
+                                class="px-3 py-1 border border-white/15 font-mono text-[9px] text-gray-300"
+                            >
+                                MULTI-AGENT
+                            </span>
+
+                            <span
+                                class="px-3 py-1 border border-white/15 font-mono text-[9px] text-gray-300"
+                            >
+                                COORDINATION
+                            </span>
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- PS 04 -->
+
+                    <article
+                        class="glass-panel p-7 md:p-9 overflow-hidden"
+                    >
+
+                        <div class="corner-tl"></div>
+                        <div class="corner-tr"></div>
+                        <div class="corner-bl"></div>
+                        <div class="corner-br"></div>
+
+                        <div
+                            class="flex items-center justify-between mb-8"
+                        >
+
+                            <span class="problem-number">
+                                PS-04 // RESCUE
+                            </span>
+
+                            <span
+                                class="font-mono text-[10px] text-gray-400"
+                            >
+                                LEVEL 04
+                            </span>
+
+                        </div>
+
+
+                        <h3
+                            class="font-display text-3xl md:text-4xl font-semibold tracking-tight"
+                        >
+                            SEARCH &
+                            <br />
+                            RESCUE
+                        </h3>
+
+
+                        <p
+                            class="text-gray-300 leading-7 mt-5"
+                        >
+                            Develop a robotic platform capable of
+                            searching hazardous or inaccessible areas,
+                            detecting human presence and communicating
+                            critical information to a control system.
+                        </p>
+
+
+                        <div
+                            class="flex flex-wrap gap-2 mt-7"
+                        >
+
+                            <span
+                                class="px-3 py-1 border border-white/15 font-mono text-[9px] text-gray-300"
+                            >
+                                TELEMETRY
+                            </span>
+
+                            <span
+                                class="px-3 py-1 border border-white/15 font-mono text-[9px] text-gray-300"
+                            >
+                                SENSORS
+                            </span>
+
+                            <span
+                                class="px-3 py-1 border border-white/15 font-mono text-[9px] text-gray-300"
+                            >
+                                REMOTE CONTROL
+                            </span>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             EVENT FLOW
+        ====================================================== -->
+
+        <section
+            id="event"
+            class="relative py-28 md:py-36 px-5 md:px-16"
+        >
+
+            <div class="section-gradient"></div>
+
+            <div
+                class="content-block relative z-10 max-w-[1440px] mx-auto"
+            >
+
+                <div class="flex items-center gap-3 mb-8">
+
+                    <span
+                        class="font-mono text-[10px] tracking-[0.2em] text-cyan"
+                    >
+                        03 // EVENT PROTOCOL
+                    </span>
+
+                    <div class="tech-line flex-1 max-w-[120px]"></div>
+
+                </div>
+
+
+                <h2
+                    class="font-display font-bold text-5xl md:text-7xl tracking-[-0.05em]"
+                >
+                    THE
+
+                    <span class="text-cyan">
+                        ARENA
+                    </span>
+                </h2>
+
+
+                <!-- Timeline -->
+
+                <div
+                    class="grid md:grid-cols-4 gap-4 mt-16"
+                >
+
+                    <div class="glass-panel p-7">
+
+                        <span
+                            class="font-mono text-[10px] text-cyan tracking-[0.15em]"
+                        >
+                            PHASE 01
+                        </span>
+
+                        <h3
+                            class="font-display text-2xl font-semibold mt-5"
+                        >
+                            DISCOVER
+                        </h3>
+
+                        <p
+                            class="text-gray-300 text-sm leading-6 mt-4"
+                        >
+                            Understand the mission, constraints and
+                            real-world problem.
+                        </p>
+
+                    </div>
+
+
+                    <div class="glass-panel p-7">
+
+                        <span
+                            class="font-mono text-[10px] text-cyan tracking-[0.15em]"
+                        >
+                            PHASE 02
+                        </span>
+
+                        <h3
+                            class="font-display text-2xl font-semibold mt-5"
+                        >
+                            DESIGN
+                        </h3>
+
+                        <p
+                            class="text-gray-300 text-sm leading-6 mt-4"
+                        >
+                            Architect the hardware, software and
+                            intelligence behind your solution.
+                        </p>
+
+                    </div>
+
+
+                    <div class="glass-panel p-7">
+
+                        <span
+                            class="font-mono text-[10px] text-cyan tracking-[0.15em]"
+                        >
+                            PHASE 03
+                        </span>
+
+                        <h3
+                            class="font-display text-2xl font-semibold mt-5"
+                        >
+                            BUILD
+                        </h3>
+
+                        <p
+                            class="text-gray-300 text-sm leading-6 mt-4"
+                        >
+                            Prototype, test, iterate and make the
+                            machine come alive.
+                        </p>
+
+                    </div>
+
+
+                    <div class="glass-panel p-7">
+
+                        <span
+                            class="font-mono text-[10px] text-cyan tracking-[0.15em]"
+                        >
+                            PHASE 04
+                        </span>
+
+                        <h3
+                            class="font-display text-2xl font-semibold mt-5"
+                        >
+                            DEPLOY
+                        </h3>
+
+                        <p
+                            class="text-gray-300 text-sm leading-6 mt-4"
+                        >
+                            Demonstrate your system and prove that
+                            your idea works.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Register CTA -->
+
+                <div
+                    class="mt-20 glass-panel p-8 md:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-8"
+                >
+
+                    <div>
+
+                        <div
+                            class="font-mono text-[10px] tracking-[0.2em] text-cyan mb-4"
+                        >
+                            READY TO BUILD?
+                        </div>
+
+                        <h3
+                            class="font-display font-bold text-4xl md:text-5xl tracking-tight"
+                        >
+
+                            ENTER THE
+
+                            <span class="text-cyan">
+                                ARENA.
+                            </span>
+
+                        </h3>
+
+                    </div>
+
+
+                    <a
+                        href="#home"
+                        class="btn-glow inline-flex items-center gap-3 bg-cyan text-gray-900 font-mono font-bold text-[11px] tracking-[0.15em] px-8 py-4"
+                    >
+
+                        REGISTER NOW
+
+                        <span class="material-symbols-outlined">
+                            arrow_outward
+                        </span>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =========================================================
+         FOOTER
+    ========================================================== -->
+
+    <footer
+        class="relative z-20 border-t border-white/15 bg-black/25 backdrop-blur-xl"
+    >
+
+        <div
+            class="max-w-[1440px] mx-auto px-5 md:px-16 py-8 grid md:grid-cols-3 gap-6 items-center"
+        >
+
+            <div
+                class="font-display font-bold text-xl tracking-[-0.04em]"
+            >
+
+                AETHER
+
+                <span class="text-cyan">
+                    SHARD
+                </span>
+
+            </div>
+
+
+            <div
+                class="font-mono text-[10px] tracking-[0.1em] text-gray-400 text-center"
+            >
+                © 2026 AETHER SHARD ROBOTICS HACKATHON
+            </div>
+
+
+            <div
+                class="flex justify-center md:justify-end gap-5 font-mono text-[10px] tracking-[0.12em] text-gray-400"
+            >
+
+                <a
+                    href="#about"
+                    class="hover:text-cyan transition-colors"
+                >
+                    ABOUT
+                </a>
+
+                <a
+                    href="#challenges"
+                    class="hover:text-cyan transition-colors"
+                >
+                    CHALLENGES
+                </a>
+
+                <a
+                    href="#event"
+                    class="hover:text-cyan transition-colors"
+                >
+                    EVENT
+                </a>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+    <!-- =========================================================
+         MAIN JS
+    ========================================================== -->
+
+    <script type="module" src="/src/main.js"></script>
+
+</body>
+
+</html>
