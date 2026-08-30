@@ -1,3 +1,4 @@
+import "./style.css";
 import { Application } from "@splinetool/runtime";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -213,6 +214,20 @@ gsap.to("#canvas3d", {
         trigger: "body",
         start: "top top",
         end: "bottom bottom",
+        scrub: 1
+    }
+});
+
+// Dim the robot once the hero scrolls past so it stays an ambient
+// presence instead of washing out the copy underneath.
+gsap.to("#canvas3d", {
+    opacity: 0.16,
+    ease: "none",
+
+    scrollTrigger: {
+        trigger: "#home",
+        start: "top top",
+        end: "bottom top",
         scrub: 1
     }
 });

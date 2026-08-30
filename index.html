@@ -7,8 +7,10 @@
 
     <title>AETHER SHARD — Robotics Hackathon</title>
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Preconnects: fonts + Spline scene fetch -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://prod.spline.design" />
 
     <!-- Google Fonts -->
     <link
@@ -22,575 +24,7 @@
         rel="stylesheet"
     />
 
-    <!-- Tailwind Config -->
-    <script>
-        tailwind.config = {
-            darkMode: "class",
 
-            theme: {
-                extend: {
-                    colors: {
-                        graphite: "#5f5f5f",
-                        graphiteDark: "#4a4a4a",
-                        graphiteDeep: "#353535",
-                        metal: "#8a8a8a",
-                        primary: "#d9ffff",
-                        cyan: "#9ce8ed",
-                        cyanDark: "#63cdd3",
-                        background: "#4f4f4f",
-                        surface: "#565656",
-                        surfaceDark: "#414141",
-                        muted: "#b7b7b7",
-                        border: "#8b8b8b"
-                    },
-
-                    fontFamily: {
-                        display: ["Space Grotesk", "sans-serif"],
-                        body: ["Inter", "sans-serif"],
-                        mono: ["JetBrains Mono", "monospace"]
-                    }
-                }
-            }
-        };
-    </script>
-
-    <style>
-
-        /* =========================================================
-           BASE
-        ========================================================= */
-
-        * {
-            box-sizing: border-box;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            margin: 0;
-            background: #4f4f4f;
-            color: #eeeeee;
-            font-family: "Inter", sans-serif;
-            overflow-x: hidden;
-            cursor: none;
-        }
-
-        ::selection {
-            background: rgba(156, 232, 237, 0.3);
-            color: white;
-        }
-
-
-        /* =========================================================
-           SPLINE BACKGROUND
-        ========================================================= */
-
-        #spline-background {
-            position: fixed;
-            inset: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: -20;
-            overflow: hidden;
-            pointer-events: none;
-
-            background:
-                radial-gradient(
-                    circle at center,
-                    rgba(255,255,255,0.08),
-                    rgba(0,0,0,0.08) 55%,
-                    rgba(0,0,0,0.2)
-                ),
-                #4f4f4f;
-        }
-
-        #canvas3d {
-            position: fixed;
-            inset: 0;
-
-            width: 100vw;
-            height: 100vh;
-
-            display: block;
-
-            z-index: -20;
-
-            /*
-                IMPORTANT:
-                Spline interaction ke liye TRUE rakha gaya hai.
-            */
-            pointer-events: auto;
-        }
-
-
-        /* =========================================================
-           SPLINE LOGO / BOTTOM LINE OVERLAY
-        ========================================================= */
-
-        /*
-            Spline ke bottom area ko cover karne ke liye
-            full-width overlay.
-
-            Ye background ke same graphite tone ke saath
-            blend hota hai.
-        */
-
-        #spline-logo-overlay {
-            position: fixed;
-
-            left: 0;
-            bottom: 0;
-
-            width: 100vw;
-
-            /*
-                Height intentionally large rakhi hai
-                taaki Spline branding / logo completely cover ho.
-            */
-            height: 105px;
-
-            z-index: -5;
-
-            pointer-events: none;
-
-            background:
-                linear-gradient(
-                    to bottom,
-                    rgba(79,79,79,0.05) 0%,
-                    rgba(79,79,79,0.35) 18%,
-                    rgba(79,79,79,0.72) 42%,
-                    rgba(79,79,79,0.94) 68%,
-                    rgba(79,79,79,1) 100%
-                );
-
-            /*
-                Slight blur for seamless blending.
-            */
-            backdrop-filter: blur(3px);
-            -webkit-backdrop-filter: blur(3px);
-        }
-
-
-        /*
-            Extra solid lower strip.
-            Ye Spline ki bottom branding line ko
-            completely hide karne mein help karega.
-        */
-
-        #spline-logo-cover {
-            position: fixed;
-
-            left: 0;
-            bottom: 0;
-
-            width: 100vw;
-            height: 48px;
-
-            z-index: -4;
-
-            pointer-events: none;
-
-            background: #4f4f4f;
-        }
-
-
-        /* =========================================================
-           ENGINEERING GRID
-        ========================================================= */
-
-        .eng-grid {
-            position: fixed;
-            inset: 0;
-
-            z-index: -10;
-
-            pointer-events: none;
-
-            background-size: 32px 32px;
-
-            background-image:
-                linear-gradient(
-                    to right,
-                    rgba(255,255,255,0.035) 1px,
-                    transparent 1px
-                ),
-                linear-gradient(
-                    to bottom,
-                    rgba(255,255,255,0.035) 1px,
-                    transparent 1px
-                );
-
-            mask-image:
-                linear-gradient(
-                    to bottom,
-                    black 0%,
-                    rgba(0,0,0,0.7) 60%,
-                    transparent 100%
-                );
-        }
-
-
-        /* =========================================================
-           CUSTOM CURSOR
-        ========================================================= */
-
-        .cursor-dot,
-        .cursor-ring {
-            position: fixed;
-
-            top: 0;
-            left: 0;
-
-            transform: translate(-50%, -50%);
-
-            border-radius: 50%;
-
-            pointer-events: none;
-
-            z-index: 9999;
-        }
-
-        .cursor-dot {
-            width: 5px;
-            height: 5px;
-
-            background: #d9ffff;
-
-            box-shadow:
-                0 0 10px rgba(156,232,237,0.8);
-        }
-
-        .cursor-ring {
-            width: 28px;
-            height: 28px;
-
-            border: 1px solid rgba(220,255,255,0.55);
-
-            transition:
-                width 0.25s ease,
-                height 0.25s ease,
-                border-color 0.25s ease,
-                background 0.25s ease;
-        }
-
-        body:has(a:hover) .cursor-ring,
-        body:has(button:hover) .cursor-ring {
-            width: 46px;
-            height: 46px;
-
-            border-color: #c8f8fa;
-
-            background: rgba(156,232,237,0.08);
-        }
-
-
-        /* =========================================================
-           GLASS
-        ========================================================= */
-
-        .glass-panel {
-            position: relative;
-
-            background: rgba(55,55,55,0.48);
-
-            border: 1px solid rgba(255,255,255,0.15);
-
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-
-            box-shadow:
-                inset 0 1px 0 rgba(255,255,255,0.08),
-                0 20px 60px rgba(0,0,0,0.12);
-
-            transition:
-                transform 0.45s ease,
-                border-color 0.45s ease,
-                background 0.45s ease,
-                box-shadow 0.45s ease;
-        }
-
-        .glass-panel:hover {
-            transform: translateY(-8px);
-
-            background: rgba(70,70,70,0.62);
-
-            border-color: rgba(196,249,251,0.45);
-
-            box-shadow:
-                0 20px 60px rgba(0,0,0,0.22),
-                0 0 30px rgba(156,232,237,0.08);
-        }
-
-
-        /* =========================================================
-           READABILITY
-        ========================================================= */
-
-        .readability-gradient {
-            position: absolute;
-            inset: 0;
-
-            background:
-                linear-gradient(
-                    90deg,
-                    rgba(45,45,45,0.78) 0%,
-                    rgba(55,55,55,0.42) 45%,
-                    rgba(55,55,55,0.08) 100%
-                );
-
-            pointer-events: none;
-        }
-
-        .section-gradient {
-            position: absolute;
-            inset: 0;
-
-            background:
-                linear-gradient(
-                    180deg,
-                    rgba(50,50,50,0.15),
-                    rgba(40,40,40,0.38)
-                );
-
-            pointer-events: none;
-        }
-
-
-        /* =========================================================
-           CORNER MARKERS
-        ========================================================= */
-
-        .corner-tl,
-        .corner-tr,
-        .corner-bl,
-        .corner-br {
-            position: absolute;
-
-            width: 10px;
-            height: 10px;
-
-            border-color: rgba(220,255,255,0.35);
-
-            border-style: solid;
-        }
-
-        .corner-tl {
-            top: -1px;
-            left: -1px;
-            border-width: 1px 0 0 1px;
-        }
-
-        .corner-tr {
-            top: -1px;
-            right: -1px;
-            border-width: 1px 1px 0 0;
-        }
-
-        .corner-bl {
-            bottom: -1px;
-            left: -1px;
-            border-width: 0 0 1px 1px;
-        }
-
-        .corner-br {
-            bottom: -1px;
-            right: -1px;
-            border-width: 0 1px 1px 0;
-        }
-
-
-        /* =========================================================
-           BUTTON
-        ========================================================= */
-
-        .btn-glow {
-            position: relative;
-
-            transition:
-                transform 0.3s ease,
-                box-shadow 0.3s ease;
-        }
-
-        .btn-glow:hover {
-            transform: translateY(-3px);
-
-            box-shadow:
-                0 10px 35px rgba(0,0,0,0.22),
-                0 0 25px rgba(156,232,237,0.15);
-        }
-
-
-        /* =========================================================
-           MARQUEE
-        ========================================================= */
-
-        .marquee-container {
-            overflow: hidden;
-            white-space: nowrap;
-        }
-
-        .marquee-track {
-            display: inline-flex;
-
-            min-width: max-content;
-
-            animation: marquee 24s linear infinite;
-        }
-
-        @keyframes marquee {
-            from {
-                transform: translateX(0);
-            }
-
-            to {
-                transform: translateX(-50%);
-            }
-        }
-
-
-        /* =========================================================
-           NAVIGATION
-        ========================================================= */
-
-        /*
-            IMPORTANT:
-
-            Navbar ab scroll par color change NAHI karega.
-
-            Pehle jo JS "nav-scrolled" class add karta tha
-            uska visual effect yaha completely neutralize
-            kar diya gaya hai.
-        */
-
-        #main-nav {
-            background: transparent !important;
-
-            border-bottom-color: transparent !important;
-
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-
-            transition: none !important;
-        }
-
-        #main-nav.nav-scrolled {
-            background: transparent !important;
-
-            border-bottom-color: transparent !important;
-
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-        }
-
-
-        /* =========================================================
-           REVEAL
-        ========================================================= */
-
-        .reveal-item {
-            opacity: 0;
-            transform: translateY(30px);
-        }
-
-
-        /* =========================================================
-           TECH LINE
-        ========================================================= */
-
-        .tech-line {
-            height: 1px;
-
-            background:
-                linear-gradient(
-                    90deg,
-                    rgba(255,255,255,0.3),
-                    transparent
-                );
-        }
-
-
-        /* =========================================================
-           PROBLEM CARD NUMBER
-        ========================================================= */
-
-        .problem-number {
-            font-family: "JetBrains Mono", monospace;
-
-            font-size: 11px;
-
-            letter-spacing: 0.18em;
-
-            color: #c8f8fa;
-        }
-
-
-        /* =========================================================
-           MOBILE
-        ========================================================= */
-
-        @media (max-width: 768px) {
-
-            body {
-                cursor: auto;
-
-                background: #4f4f4f;
-
-                color: #dce4e4;
-
-                overflow-x: hidden;
-            }
-
-            .cursor-dot,
-            .cursor-ring {
-                display: none;
-            }
-
-            #canvas3d {
-                position: fixed;
-
-                inset: 0;
-
-                width: 100vw;
-                height: 100vh;
-
-                z-index: -20;
-
-                display: block;
-
-                pointer-events: auto;
-            }
-
-            #spline-logo-overlay {
-                height: 90px;
-
-                background:
-                    linear-gradient(
-                        to bottom,
-                        rgba(79,79,79,0.08),
-                        rgba(79,79,79,0.65) 45%,
-                        rgba(79,79,79,1)
-                    );
-            }
-
-            #spline-logo-cover {
-                height: 42px;
-
-                background: #4f4f4f;
-            }
-
-            .readability-gradient {
-                background:
-                    linear-gradient(
-                        180deg,
-                        rgba(45,45,45,0.7),
-                        rgba(55,55,55,0.35)
-                    );
-            }
-        }
-
-    </style>
 </head>
 
 
@@ -1030,7 +464,7 @@
 
         <section
             id="about"
-            class="relative min-h-screen py-28 md:py-36 px-5 md:px-16 border-b border-white/10"
+            class="relative min-h-screen py-28 md:py-36 px-5 md:px-16 border-b border-white/10 bg-graphiteDark"
         >
 
             <div class="section-gradient"></div>
@@ -1071,14 +505,14 @@
                     <div>
 
                         <p
-                            class="font-body text-lg md:text-xl leading-8 text-gray-200"
+                            class="font-display font-medium text-2xl md:text-3xl leading-snug tracking-tight text-white"
                         >
                             AETHER SHARD is a robotics-focused hackathon
                             where technology meets imagination.
                         </p>
 
                         <p
-                            class="font-body text-base leading-7 text-gray-300 mt-6"
+                            class="font-body text-base md:text-lg leading-7 text-gray-300 mt-6 max-w-xl"
                         >
                             Teams will design, prototype and present
                             innovative robotic systems capable of solving
@@ -1199,7 +633,7 @@
 
         <section
             id="challenges"
-            class="relative py-28 md:py-36 px-5 md:px-16 border-b border-white/10"
+            class="relative py-28 md:py-36 px-5 md:px-16 border-b border-white/10 bg-graphiteDeep"
         >
 
             <div class="section-gradient"></div>
@@ -1563,7 +997,7 @@
 
         <section
             id="event"
-            class="relative py-28 md:py-36 px-5 md:px-16"
+            class="relative py-28 md:py-36 px-5 md:px-16 bg-graphiteDark"
         >
 
             <div class="section-gradient"></div>
@@ -1756,7 +1190,7 @@
     ========================================================== -->
 
     <footer
-        class="relative z-20 border-t border-white/15 bg-black/25 backdrop-blur-xl"
+        class="relative z-20 border-t border-white/15 bg-graphiteDeep"
     >
 
         <div
