@@ -5,10 +5,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// =========================================================
-// SPLINE
-// =========================================================
-
 const canvas = document.getElementById("canvas3d");
 
 let splineApp = null;
@@ -21,19 +17,13 @@ if (canvas) {
             "https://prod.spline.design/Qvje1uIAqu41wXyv/scene.splinecode"
         )
         .then(() => {
-            console.log("✅ Spline loaded successfully");
-
-            // Keep Spline interactive
+            console.log("Spline loaded");
             canvas.style.pointerEvents = "auto";
         })
         .catch((error) => {
-            console.error("❌ Spline loading error:", error);
+            console.error("Spline error:", error);
         });
 }
-
-// =========================================================
-// CUSTOM CURSOR
-// =========================================================
 
 const cursorDot = document.getElementById("cursor-dot");
 const cursorRing = document.getElementById("cursor-ring");
@@ -116,10 +106,6 @@ if (cursorDot && cursorRing) {
     });
 }
 
-// =========================================================
-// NAVBAR SCROLL
-// =========================================================
-
 const nav = document.getElementById("main-nav");
 
 window.addEventListener(
@@ -136,10 +122,6 @@ window.addEventListener(
     { passive: true }
 );
 
-// =========================================================
-// HERO REVEAL (entrance)
-// =========================================================
-
 gsap.to(".hero-content-wrapper .reveal-item", {
     opacity: 1,
     y: 0,
@@ -148,10 +130,6 @@ gsap.to(".hero-content-wrapper .reveal-item", {
     stagger: 0.15,
     delay: 0.3
 });
-
-// =========================================================
-// HERO SCROLL ANIMATION
-// =========================================================
 
 gsap.to(".hero-content-wrapper", {
     y: -150,
@@ -165,10 +143,6 @@ gsap.to(".hero-content-wrapper", {
         scrub: 1
     }
 });
-
-// =========================================================
-// HUD PARALLAX
-// =========================================================
 
 document.querySelectorAll(".hud-element").forEach((element) => {
     const speed = parseFloat(element.dataset.speed) || 1;
@@ -185,10 +159,6 @@ document.querySelectorAll(".hud-element").forEach((element) => {
         }
     });
 });
-
-// =========================================================
-// SECTION REVEALS
-// =========================================================
 
 gsap.utils.toArray(".content-block").forEach((block) => {
     gsap.fromTo(
@@ -214,10 +184,6 @@ gsap.utils.toArray(".content-block").forEach((block) => {
     );
 });
 
-// =========================================================
-// SPLINE SCROLL PARALLAX
-// =========================================================
-
 gsap.to("#canvas3d", {
     y: -80,
     scale: 1.08,
@@ -231,8 +197,6 @@ gsap.to("#canvas3d", {
     }
 });
 
-// Dim the robot once the hero scrolls past so it stays an ambient
-// presence instead of washing out the copy underneath.
 gsap.to("#canvas3d", {
     opacity: 0.16,
     ease: "none",
@@ -244,10 +208,6 @@ gsap.to("#canvas3d", {
         scrub: 1
     }
 });
-
-// =========================================================
-// REFRESH SCROLLTRIGGER
-// =========================================================
 
 window.addEventListener("load", () => {
     ScrollTrigger.refresh();

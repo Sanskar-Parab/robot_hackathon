@@ -7,18 +7,15 @@
 
     <title>AETHER SHARD — Robotics Hackathon</title>
 
-    <!-- Preconnects: fonts + Spline scene fetch -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://prod.spline.design" />
 
-    <!-- Google Fonts -->
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
         rel="stylesheet"
     />
 
-    <!-- Material Symbols -->
     <link
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
         rel="stylesheet"
@@ -31,27 +28,15 @@
 <body class="antialiased min-h-screen">
 
 
-    <!-- =========================================================
-         SPLINE 3D BACKGROUND
-    ========================================================== -->
-
     <canvas id="canvas3d"></canvas>
 
-
-    <!-- =========================================================
-         SPLINE LOGO COVER
-         Full bottom width
-    ========================================================== -->
 
     <div id="spline-logo-overlay"></div>
     <div id="spline-logo-cover"></div>
 
 
-    <!-- Engineering Grid -->
     <div class="eng-grid"></div>
 
-
-    <!-- Custom Cursor -->
 
     <div
         class="cursor-dot"
@@ -64,10 +49,6 @@
     ></div>
 
 
-    <!-- =========================================================
-         NAVIGATION
-    ========================================================== -->
-
     <nav
         id="main-nav"
         class="fixed top-0 left-0 w-full z-50 border-b border-transparent bg-transparent"
@@ -77,8 +58,6 @@
             class="max-w-[1440px] mx-auto px-5 md:px-16 py-5 flex items-center justify-between"
         >
 
-            <!-- Logo -->
-
             <a
                 href="#home"
                 class="font-display font-bold tracking-[-0.05em] text-xl md:text-2xl text-white"
@@ -87,8 +66,6 @@
                 <span class="text-cyan">SHARD</span>
             </a>
 
-
-            <!-- Desktop Navigation -->
 
             <div class="hidden md:flex items-center gap-8">
 
@@ -123,8 +100,6 @@
             </div>
 
 
-            <!-- Register -->
-
             <a
                 href="#event"
                 class="hidden md:flex btn-glow items-center gap-2 bg-cyan text-gray-900 font-mono font-bold text-[11px] tracking-[0.12em] px-6 py-3"
@@ -136,8 +111,6 @@
                 </span>
             </a>
 
-
-            <!-- Mobile Menu -->
 
             <button
                 class="md:hidden text-white"
@@ -153,16 +126,8 @@
     </nav>
 
 
-    <!-- =========================================================
-         MAIN
-    ========================================================== -->
-
     <main>
 
-
-        <!-- =====================================================
-             HERO
-        ====================================================== -->
 
         <section
             id="home"
@@ -172,16 +137,12 @@
             <div class="readability-gradient z-[-1]"></div>
 
 
-            <!-- Hero Content -->
-
             <div
                 class="hero-content-wrapper relative z-10 max-w-[1440px] w-full mx-auto -mt-16"
             >
 
                 <div class="max-w-3xl">
 
-
-                    <!-- Status -->
 
                     <div
                         class="inline-flex items-center gap-2 px-3 py-2 mb-6 border border-cyan/30 bg-black/10 backdrop-blur-md reveal-item"
@@ -200,8 +161,6 @@
                     </div>
 
 
-                    <!-- Heading -->
-
                     <h1
                         class="font-display font-bold text-[64px] sm:text-[82px] md:text-[112px] leading-[0.86] tracking-[-0.06em] text-white reveal-item"
                     >
@@ -216,8 +175,6 @@
 
                     </h1>
 
-
-                    <!-- Description -->
 
                     <div
                         class="mt-8 max-w-xl border-l-2 border-white/20 pl-5 reveal-item"
@@ -239,8 +196,6 @@
 
                     </div>
 
-
-                    <!-- CTA -->
 
                     <div
                         class="flex flex-col sm:flex-row gap-4 mt-9 reveal-item"
@@ -274,8 +229,6 @@
             </div>
 
 
-            <!-- Bottom Technical Data -->
-
             <div
                 class="hidden md:flex absolute bottom-8 left-5 md:left-16 right-5 md:right-16 items-center justify-between border-t border-white/15 pt-4 opacity-70 hud-element"
                 data-speed="0.9"
@@ -303,10 +256,6 @@
 
         </section>
 
-
-        <!-- =====================================================
-             MARQUEE
-        ====================================================== -->
 
         <div
             class="relative z-20 border-y border-white/15 bg-black/20 backdrop-blur-xl py-4"
@@ -405,10 +354,6 @@
 
         </div>
 
-
-        <!-- =====================================================
-             ABOUT EVENT
-        ====================================================== -->
 
         <section
             id="about"
@@ -575,10 +520,6 @@
         </section>
 
 
-        <!-- =====================================================
-             CHALLENGES
-        ====================================================== -->
-
         <section
             id="challenges"
             class="relative py-28 md:py-36 px-5 md:px-16 border-b border-white/10 bg-graphiteDeep"
@@ -636,8 +577,6 @@
                     class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-16"
                 >
 
-
-                    <!-- PS 01 -->
 
                     <article
                         class="glass-panel p-7 md:p-9 overflow-hidden"
@@ -711,8 +650,6 @@
                     </article>
 
 
-                    <!-- PS 02 -->
-
                     <article
                         class="glass-panel p-7 md:p-9 overflow-hidden"
                     >
@@ -785,8 +722,6 @@
                     </article>
 
 
-                    <!-- PS 03 -->
-
                     <article
                         class="glass-panel p-7 md:p-9 overflow-hidden"
                     >
@@ -858,8 +793,6 @@
 
                     </article>
 
-
-                    <!-- PS 04 -->
 
                     <article
                         class="glass-panel p-7 md:p-9 overflow-hidden"
@@ -939,10 +872,6 @@
         </section>
 
 
-        <!-- =====================================================
-             EVENT FLOW
-        ====================================================== -->
-
         <section
             id="event"
             class="relative py-28 md:py-36 px-5 md:px-16 bg-graphiteDark"
@@ -977,8 +906,6 @@
                     </span>
                 </h2>
 
-
-                <!-- Timeline -->
 
                 <div
                     class="grid md:grid-cols-4 gap-4 mt-16"
@@ -1082,8 +1009,6 @@
                 </div>
 
 
-                <!-- Register CTA -->
-
                 <div
                     class="mt-20 glass-panel p-8 md:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-8"
                 >
@@ -1132,10 +1057,6 @@
 
     </main>
 
-
-    <!-- =========================================================
-         FOOTER
-    ========================================================== -->
 
     <footer
         class="relative z-20 border-t border-white/15 bg-graphiteDeep"
@@ -1196,10 +1117,6 @@
 
     </footer>
 
-
-    <!-- =========================================================
-         MAIN JS
-    ========================================================== -->
 
     <script type="module" src="/src/main.js"></script>
 
