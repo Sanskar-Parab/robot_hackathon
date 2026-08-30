@@ -96,8 +96,8 @@ if (cursorDot && cursorRing) {
             gsap.to(cursorRing, {
                 width: 46,
                 height: 46,
-                borderColor: "#c8f8fa",
-                backgroundColor: "rgba(156, 232, 237, 0.08)",
+                borderColor: "#ffffff",
+                backgroundColor: "rgba(255, 255, 255, 0.15)",
                 duration: 0.25,
                 ease: "power2.out"
             });
@@ -107,7 +107,7 @@ if (cursorDot && cursorRing) {
             gsap.to(cursorRing, {
                 width: 28,
                 height: 28,
-                borderColor: "rgba(220, 255, 255, 0.55)",
+                borderColor: "#ffffff",
                 backgroundColor: "transparent",
                 duration: 0.25,
                 ease: "power2.out"
@@ -135,6 +135,19 @@ window.addEventListener(
     },
     { passive: true }
 );
+
+// =========================================================
+// HERO REVEAL (entrance)
+// =========================================================
+
+gsap.to(".hero-content-wrapper .reveal-item", {
+    opacity: 1,
+    y: 0,
+    duration: 1,
+    ease: "power3.out",
+    stagger: 0.15,
+    delay: 0.3
+});
 
 // =========================================================
 // HERO SCROLL ANIMATION

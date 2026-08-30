@@ -220,17 +220,24 @@ body {
     width: 5px;
     height: 5px;
 
-    background: #d9ffff;
+    background: #ffffff;
 
-    box-shadow:
-        0 0 10px rgba(156,232,237,0.8);
+    /*
+        mix-blend-mode keeps the dot visible against ANY
+        background color (e.g. the bright Spline robot on
+        the right side of the hero) by inverting whatever
+        is underneath it instead of relying on a fixed color.
+    */
+    mix-blend-mode: difference;
 }
 
 .cursor-ring {
     width: 28px;
     height: 28px;
 
-    border: 1px solid rgba(220,255,255,0.55);
+    border: 1px solid #ffffff;
+
+    mix-blend-mode: difference;
 
     transition:
         width 0.25s ease,
